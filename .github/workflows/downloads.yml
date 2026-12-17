@@ -1,52 +1,37 @@
 name: downloads
-
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-  schedule:
-    - cron: "0 14 * * *"
-  workflow_dispatch: null
-
 jobs:
   update-counters:
     runs-on: ubuntu-latest
     name: downloads
     steps:
-      - name: checkout
-        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+    - name: checkout
+      uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
+    - uses: conda-incubator/setup-miniconda@a4260408e20b96e80095f42ff7f1a15b27dd94ca
+      with:
+        python-version: 3.9
+        channels: conda-forge
+        channel-priority: strict
+        show-channel-urls: true
+        miniforge-version: latest
+    - name: install deps
+      shell: bash -l {0}
+      run: 'mamba install -y -q --file conda-requirements.txt
 
-      - uses: conda-incubator/setup-miniconda@a4260408e20b96e80095f42ff7f1a15b27dd94ca # v3.0.4
-        with:
-          python-version: 3.9
-          channels: conda-forge
-          channel-priority: strict
-          show-channel-urls: true
-          miniforge-version: latest
+        '
+    - name: run script
+      shell: bash -l {0}
+      run: 'python scripts/count_downloads.py
 
-      - name: install deps
-        shell: bash -l {0}
-        run: |
-          mamba install -y -q --file conda-requirements.txt
-
-      - name: run script
-        shell: bash -l {0}
-        run: |
-          python scripts/count_downloads.py
-
-      - name: commit
-        if: github.event_name != 'pull_request'
-        shell: bash -l {0}
-        run: |
-          git config --global user.email "79913779+conda-forge-curator[bot]@users.noreply.github.com"
-          git config --global user.name "conda-forge-curator[bot]"
-          git config --global pull.rebase false
-
-          git pull
-          git add data/download_counts.json
-          git commit --allow-empty -m '[ci skip] download data'
-          for i in `seq 1 10`; do
-            git pull
-            git push
-          done
+        '
+    - name: commit
+      if: github.event_name != 'pull_request'
+      shell: bash -l {0}
+      run: "git config --global user.email \"79913779+conda-forge-curator[bot]@users.noreply.github.com\"\ngit config --global user.name \"conda-forge-curator[bot]\"\ngit config --global pull.rebase false\n\ngit pull\ngit add data/download_counts.json\ngit commit --allow-empty -m '[ci skip] download data'\nfor i in `seq 1 10`; do\n  git pull\n  git push\ndone\n"
+'on':
+  push:
+    branches:
+    - main
+  pull_request: null
+  schedule:
+  - cron: 0 14 * * *
+  workflow_dispatch: null
