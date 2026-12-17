@@ -5,15 +5,15 @@ jobs:
     name: counters
     steps:
     - name: checkout
-      uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
-    - uses: actions/setup-python@f677139bbe7f9c59b41e40162b753c062f5d49a3
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: '3.10'
     - name: Install deps
       run: python -m pip install pygithub requests conda-forge-metadata
     - name: Generate token
       id: generate_token
-      uses: actions/create-github-app-token@31c86eb3b33c9b601a1f60f98dcbfd1d70f379b4
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
       with:
         app-id: ${{ secrets.CF_CURATOR_APP_ID }}
         private-key: ${{ secrets.CF_CURATOR_PRIVATE_KEY }}
